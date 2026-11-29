@@ -83,7 +83,7 @@ def notificar_cotizacion_email(cotizacion):
 
         msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [cotizacion.correo])
         msg.attach_alternative(html_cliente, "text/html")
-        msg.send()
+        msg.send(fail_silently=True)
 
         html_empresa = f'''
 <!DOCTYPE html>
@@ -238,7 +238,7 @@ def notificar_mantenimiento_email(mantenimiento):
 '''
         msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [mantenimiento.correo])
         msg.attach_alternative(html_cliente, "text/html")
-        msg.send()
+        msg.send(fail_silently=True)
 
         html_empresa = f'''
 <!DOCTYPE html>
@@ -388,7 +388,7 @@ def notificar_cotizacion_enviada_email(cotizacion, pdf_path=None):
                 with open(pdf_path, 'rb') as f:
                     msg.attach(f'Cotizacion_{cotizacion.codigo}.pdf', f.read(), 'application/pdf')
 
-        msg.send()
+        msg.send(fail_silently=True)
         print(f"Email cotizacion enviada a {cotizacion.correo}")
     except Exception as e:
         print(f"Error enviando email cotizacion enviada: {e}")
