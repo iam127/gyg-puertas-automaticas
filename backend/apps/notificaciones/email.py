@@ -1,7 +1,7 @@
 import os
 import requests
 
-BREVO_API_KEY = os.getenv("BREVO_API_KEY")
+SENDGRID_API_KEY = os.getenv("SENDGRID_API_KEY")
 EMPRESA_EMAIL = os.getenv("EMAIL_HOST_USER", "gygpuertasautomaticas@gmail.com")
 FROM_EMAIL = "gygpuertasautomaticas@gmail.com"
 FROM_NAME = "GyG Puertas Automaticas"
@@ -9,47 +9,50 @@ FROM_NAME = "GyG Puertas Automaticas"
 
 def send_email(to_email, to_name, subject, html):
     response = requests.post(
-        "https://api.brevo.com/v3/smtp/email",
+        "https://api.sendgrid.com/v3/mail/send",
         headers={
-            "api-key": BREVO_API_KEY,
+            "Authorization": f"Bearer {SENDGRID_API_KEY}",
             "Content-Type": "application/json",
         },
         json={
-            "sender": {"name": FROM_NAME, "email": FROM_EMAIL},
-            "to": [{"email": to_email, "name": to_name}],
+            "personalizations": [{"to": [{"email": to_email, "name": to_name}]}],
+            "from": {"email": FROM_EMAIL, "name": FROM_NAME},
             "subject": subject,
-            "htmlContent": html,
+            "content": [{"type": "text/html", "value": html}],
         }
     )
-    if response.status_code not in (200, 201):
-        print(f"Brevo error {response.status_code}: {response.text}")
+    if response.status_code not in (200, 201, 202):
+        print(f"SendGrid error {response.status_code}: {response.text}")
     return response
 
 
 def send_email_with_attachment(to_email, to_name, subject, html, pdf_path, pdf_name):
     import base64
-    attachment = []
+    attachments = []
     if pdf_path and os.path.exists(pdf_path):
         with open(pdf_path, 'rb') as f:
             content = base64.b64encode(f.read()).decode('utf-8')
-        attachment = [{"name": pdf_name, "content": content}]
+        attachments = [{"content": content, "filename": pdf_name, "type": "application/pdf"}]
+
+    payload = {
+        "personalizations": [{"to": [{"email": to_email, "name": to_name}]}],
+        "from": {"email": FROM_EMAIL, "name": FROM_NAME},
+        "subject": subject,
+        "content": [{"type": "text/html", "value": html}],
+    }
+    if attachments:
+        payload["attachments"] = attachments
 
     response = requests.post(
-        "https://api.brevo.com/v3/smtp/email",
+        "https://api.sendgrid.com/v3/mail/send",
         headers={
-            "api-key": BREVO_API_KEY,
+            "Authorization": f"Bearer {SENDGRID_API_KEY}",
             "Content-Type": "application/json",
         },
-        json={
-            "sender": {"name": FROM_NAME, "email": FROM_EMAIL},
-            "to": [{"email": to_email, "name": to_name}],
-            "subject": subject,
-            "htmlContent": html,
-            "attachment": attachment,
-        }
+        json=payload
     )
-    if response.status_code not in (200, 201):
-        print(f"Brevo error {response.status_code}: {response.text}")
+    if response.status_code not in (200, 201, 202):
+        print(f"SendGrid error {response.status_code}: {response.text}")
     return response
 
 
