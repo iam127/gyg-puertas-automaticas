@@ -1,12 +1,14 @@
-from django.core.mail import EmailMultiAlternatives
-from django.conf import settings
+import os
+import resend
+
+resend.api_key = os.getenv("RESEND_API_KEY")
+
+EMPRESA_EMAIL = os.getenv("EMAIL_HOST_USER", "gygpuertasautomaticas@gmail.com")
+FROM_EMAIL = "GyG Puertas <onboarding@resend.dev>"
 
 
 def notificar_cotizacion_email(cotizacion):
     try:
-        subject = f'GyG Puertas - Cotizacion recibida {cotizacion.codigo}'
-        text_content = f'Hola {cotizacion.nombre_cliente}, recibimos tu cotizacion {cotizacion.codigo}'
-
         html_cliente = f'''
 <!DOCTYPE html>
 <html>
@@ -67,7 +69,7 @@ def notificar_cotizacion_email(cotizacion):
         </div>
       </div>
       <div class="cta">
-        <a href="http://localhost:5173/seguimiento">Hacer seguimiento</a>
+        <a href="https://gyg-puertas-automaticas-iota.vercel.app/seguimiento">Hacer seguimiento</a>
       </div>
     </div>
     <div class="footer">
@@ -81,9 +83,12 @@ def notificar_cotizacion_email(cotizacion):
 </html>
 '''
 
-        msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [cotizacion.correo])
-        msg.attach_alternative(html_cliente, "text/html")
-        msg.send(fail_silently=True)
+        resend.Emails.send({
+            "from": FROM_EMAIL,
+            "to": [cotizacion.correo],
+            "subject": f"GyG Puertas - Cotizacion recibida {cotizacion.codigo}",
+            "html": html_cliente,
+        })
 
         html_empresa = f'''
 <!DOCTYPE html>
@@ -131,7 +136,7 @@ def notificar_cotizacion_email(cotizacion):
         </tr>
       </table>
       <div style="margin-top:20px;text-align:center;">
-        <a href="http://localhost:5173/admin-panel" style="background:#facc15;color:#111827;padding:12px 30px;border-radius:50px;text-decoration:none;font-weight:bold;font-size:14px;">Ver en el panel admin</a>
+        <a href="https://gyg-puertas-automaticas-iota.vercel.app/admin-panel" style="background:#facc15;color:#111827;padding:12px 30px;border-radius:50px;text-decoration:none;font-weight:bold;font-size:14px;">Ver en el panel admin</a>
       </div>
     </div>
     <div style="background:#f9fafb;padding:15px;text-align:center;border-top:1px solid #e5e7eb;">
@@ -141,14 +146,13 @@ def notificar_cotizacion_email(cotizacion):
 </body>
 </html>
 '''
-        msg_empresa = EmailMultiAlternatives(
-            subject=f'Nueva cotizacion recibida - {cotizacion.codigo}',
-            body=f'Nueva cotizacion de {cotizacion.nombre_cliente} - {cotizacion.telefono}',
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=[settings.EMAIL_HOST_USER]
-        )
-        msg_empresa.attach_alternative(html_empresa, "text/html")
-        msg_empresa.send(fail_silently=True)
+        resend.Emails.send({
+            "from": FROM_EMAIL,
+            "to": [EMPRESA_EMAIL],
+            "subject": f"Nueva cotizacion recibida - {cotizacion.codigo}",
+            "html": html_empresa,
+        })
+        print(f"Emails cotizacion enviados correctamente para {cotizacion.codigo}")
 
     except Exception as e:
         print(f"Error enviando email cotizacion: {e}")
@@ -156,9 +160,6 @@ def notificar_cotizacion_email(cotizacion):
 
 def notificar_mantenimiento_email(mantenimiento):
     try:
-        subject = f'GyG Puertas - Solicitud de {mantenimiento.tipo} recibida {mantenimiento.codigo}'
-        text_content = f'Hola {mantenimiento.nombre_cliente}, recibimos tu solicitud {mantenimiento.codigo}'
-
         html_cliente = f'''
 <!DOCTYPE html>
 <html>
@@ -223,7 +224,7 @@ def notificar_mantenimiento_email(mantenimiento):
         </div>
       </div>
       <div class="cta">
-        <a href="http://localhost:5173/seguimiento">Hacer seguimiento</a>
+        <a href="https://gyg-puertas-automaticas-iota.vercel.app/seguimiento">Hacer seguimiento</a>
       </div>
     </div>
     <div class="footer">
@@ -236,9 +237,12 @@ def notificar_mantenimiento_email(mantenimiento):
 </body>
 </html>
 '''
-        msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [mantenimiento.correo])
-        msg.attach_alternative(html_cliente, "text/html")
-        msg.send(fail_silently=True)
+        resend.Emails.send({
+            "from": FROM_EMAIL,
+            "to": [mantenimiento.correo],
+            "subject": f"GyG Puertas - Solicitud de {mantenimiento.tipo} recibida {mantenimiento.codigo}",
+            "html": html_cliente,
+        })
 
         html_empresa = f'''
 <!DOCTYPE html>
@@ -290,7 +294,7 @@ def notificar_mantenimiento_email(mantenimiento):
         </tr>
       </table>
       <div style="margin-top:20px;text-align:center;">
-        <a href="http://localhost:5173/admin-panel" style="background:#facc15;color:#111827;padding:12px 30px;border-radius:50px;text-decoration:none;font-weight:bold;font-size:14px;">Ver en el panel admin</a>
+        <a href="https://gyg-puertas-automaticas-iota.vercel.app/admin-panel" style="background:#facc15;color:#111827;padding:12px 30px;border-radius:50px;text-decoration:none;font-weight:bold;font-size:14px;">Ver en el panel admin</a>
       </div>
     </div>
     <div style="background:#f9fafb;padding:15px;text-align:center;border-top:1px solid #e5e7eb;">
@@ -300,14 +304,13 @@ def notificar_mantenimiento_email(mantenimiento):
 </body>
 </html>
 '''
-        msg_empresa = EmailMultiAlternatives(
-            subject=f'Nueva solicitud de {mantenimiento.tipo} - {mantenimiento.codigo}',
-            body=f'Nueva solicitud de {mantenimiento.nombre_cliente} - {mantenimiento.telefono}',
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=[settings.EMAIL_HOST_USER]
-        )
-        msg_empresa.attach_alternative(html_empresa, "text/html")
-        msg_empresa.send(fail_silently=True)
+        resend.Emails.send({
+            "from": FROM_EMAIL,
+            "to": [EMPRESA_EMAIL],
+            "subject": f"Nueva solicitud de {mantenimiento.tipo} - {mantenimiento.codigo}",
+            "html": html_empresa,
+        })
+        print(f"Emails mantenimiento enviados correctamente para {mantenimiento.codigo}")
 
     except Exception as e:
         print(f"Error enviando email mantenimiento: {e}")
@@ -315,9 +318,6 @@ def notificar_mantenimiento_email(mantenimiento):
 
 def notificar_cotizacion_enviada_email(cotizacion, pdf_path=None):
     try:
-        subject = f'GyG Puertas - Tu cotizacion {cotizacion.codigo} esta lista'
-        text_content = f'Hola {cotizacion.nombre_cliente}, tu cotizacion {cotizacion.codigo} esta lista.'
-
         html_cliente = f'''
 <!DOCTYPE html>
 <html>
@@ -363,7 +363,7 @@ def notificar_cotizacion_enviada_email(cotizacion, pdf_path=None):
         <h2>{cotizacion.codigo}</h2>
       </div>
       <div class="cta">
-        <a href="http://localhost:5173/seguimiento">Ver estado de mi solicitud</a>
+        <a href="https://gyg-puertas-automaticas-iota.vercel.app/seguimiento">Ver estado de mi solicitud</a>
       </div>
       <p style="color:#6b7280;font-size:13px;text-align:center;">
         Si tienes alguna pregunta, contactanos por WhatsApp al <strong>+51 947 316 864</strong>
@@ -379,16 +379,25 @@ def notificar_cotizacion_enviada_email(cotizacion, pdf_path=None):
 </body>
 </html>
 '''
-        msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [cotizacion.correo])
-        msg.attach_alternative(html_cliente, "text/html")
+        params = {
+            "from": FROM_EMAIL,
+            "to": [cotizacion.correo],
+            "subject": f"GyG Puertas - Tu cotizacion {cotizacion.codigo} esta lista",
+            "html": html_cliente,
+        }
 
         if pdf_path:
-            import os
+            import base64
             if os.path.exists(pdf_path):
                 with open(pdf_path, 'rb') as f:
-                    msg.attach(f'Cotizacion_{cotizacion.codigo}.pdf', f.read(), 'application/pdf')
+                    pdf_content = base64.b64encode(f.read()).decode('utf-8')
+                params["attachments"] = [{
+                    "filename": f"Cotizacion_{cotizacion.codigo}.pdf",
+                    "content": pdf_content,
+                }]
 
-        msg.send(fail_silently=True)
+        resend.Emails.send(params)
         print(f"Email cotizacion enviada a {cotizacion.correo}")
+
     except Exception as e:
         print(f"Error enviando email cotizacion enviada: {e}")
