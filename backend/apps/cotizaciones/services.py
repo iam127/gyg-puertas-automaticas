@@ -1,15 +1,20 @@
 from .models import Cotizacion, VisitaTecnica
+import threading
 
 
 def crear_cotizacion(data):
     cotizacion = Cotizacion.objects.create(**data)
-    try:
-        from apps.notificaciones.whatsapp import notificar_nueva_cotizacion
-        from apps.notificaciones.email import notificar_cotizacion_email
-        notificar_nueva_cotizacion(cotizacion)
-        notificar_cotizacion_email(cotizacion)
-    except Exception as e:
-        print(f"Error enviando notificacion: {e}")
+
+    def enviar_notificaciones():
+        try:
+            from apps.notificaciones.whatsapp import notificar_nueva_cotizacion
+            from apps.notificaciones.email import notificar_cotizacion_email
+            notificar_nueva_cotizacion(cotizacion)
+            notificar_cotizacion_email(cotizacion)
+        except Exception as e:
+            print(f"Error enviando notificacion: {e}")
+
+    threading.Thread(target=enviar_notificaciones, daemon=True).start()
     return cotizacion
 
 
