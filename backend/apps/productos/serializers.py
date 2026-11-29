@@ -37,8 +37,6 @@ class ProductoListSerializer(serializers.ModelSerializer):
 
     def get_imagen_principal(self, obj):
         imagen = obj.imagenes.filter(principal=True).first()
-        if imagen:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(imagen.imagen.url)
+        if imagen and imagen.imagen:
+            return imagen.imagen.url
         return None
