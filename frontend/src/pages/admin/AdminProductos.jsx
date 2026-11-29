@@ -3,6 +3,8 @@ import api from '../../services/api'
 import { FaPlus, FaEdit, FaTrash, FaTimes, FaSearch, FaBox, FaImage, FaUpload, FaCheckCircle } from 'react-icons/fa'
 import { Helmet } from 'react-helmet-async'
 
+const BASE_URL = 'https://gyg-puertas-automaticas-production.up.railway.app'
+
 function AdminProductos() {
   const [productos, setProductos] = useState([])
   const [categorias, setCategorias] = useState([])
@@ -52,7 +54,12 @@ function AdminProductos() {
         destacado: producto.destacado ?? false,
         categoria_id: producto.categoria_id || producto.categoria?.id || '',
       })
-      setPrevistaImagen(producto.imagen_principal || null)
+      const imgUrl = producto.imagen_principal
+        ? producto.imagen_principal.startsWith('http')
+          ? producto.imagen_principal
+          : `${BASE_URL}${producto.imagen_principal}`
+        : null
+      setPrevistaImagen(imgUrl)
       setImagen(null)
     } else {
       setEditando(null)
@@ -228,7 +235,7 @@ function AdminProductos() {
                   <td className="px-5 py-4">
                     {p.imagen_principal ? (
                       <img
-                        src={p.imagen_principal}
+                        src={p.imagen_principal.startsWith('http') ? p.imagen_principal : `${BASE_URL}${p.imagen_principal}`}
                         alt={p.nombre}
                         className="w-12 h-12 rounded-lg object-cover border border-gray-200"
                       />
