@@ -1,17 +1,20 @@
 from .models import Mantenimiento, VisitaMantenimiento
+import threading
 
 
 def crear_mantenimiento(data):
     mantenimiento = Mantenimiento.objects.create(**data)
-    try:
-        from apps.notificaciones.whatsapp import notificar_nuevo_mantenimiento
-        from apps.notificaciones.email import notificar_mantenimiento_email
-        notificar_nuevo_mantenimiento(mantenimiento)
-        notificar_mantenimiento_email(mantenimiento)
-    except Exception as e:
-        import traceback
-        print(f"Error enviando notificacion: {e}")
-        traceback.print_exc()
+
+    def enviar_notificaciones():
+        try:
+            from apps.notificaciones.whatsapp import notificar_nuevo_mantenimiento
+            from apps.notificaciones.email import notificar_mantenimiento_email
+            notificar_nuevo_mantenimiento(mantenimiento)
+            notificar_mantenimiento_email(mantenimiento)
+        except Exception as e:
+            print(f"Error enviando notificacion: {e}")
+
+    threading.Thread(target=enviar_notificaciones, daemon=True).start()
     return mantenimiento
 
 
