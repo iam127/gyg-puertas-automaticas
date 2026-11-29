@@ -1,10 +1,56 @@
 import os
-import resend
+import requests
 
-resend.api_key = os.getenv("RESEND_API_KEY")
-
+BREVO_API_KEY = os.getenv("BREVO_API_KEY")
 EMPRESA_EMAIL = os.getenv("EMAIL_HOST_USER", "gygpuertasautomaticas@gmail.com")
-FROM_EMAIL = "GyG Puertas <onboarding@resend.dev>"
+FROM_EMAIL = "gygpuertasautomaticas@gmail.com"
+FROM_NAME = "GyG Puertas Automaticas"
+
+
+def send_email(to_email, to_name, subject, html):
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={
+            "api-key": BREVO_API_KEY,
+            "Content-Type": "application/json",
+        },
+        json={
+            "sender": {"name": FROM_NAME, "email": FROM_EMAIL},
+            "to": [{"email": to_email, "name": to_name}],
+            "subject": subject,
+            "htmlContent": html,
+        }
+    )
+    if response.status_code not in (200, 201):
+        print(f"Brevo error {response.status_code}: {response.text}")
+    return response
+
+
+def send_email_with_attachment(to_email, to_name, subject, html, pdf_path, pdf_name):
+    import base64
+    attachment = []
+    if pdf_path and os.path.exists(pdf_path):
+        with open(pdf_path, 'rb') as f:
+            content = base64.b64encode(f.read()).decode('utf-8')
+        attachment = [{"name": pdf_name, "content": content}]
+
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={
+            "api-key": BREVO_API_KEY,
+            "Content-Type": "application/json",
+        },
+        json={
+            "sender": {"name": FROM_NAME, "email": FROM_EMAIL},
+            "to": [{"email": to_email, "name": to_name}],
+            "subject": subject,
+            "htmlContent": html,
+            "attachment": attachment,
+        }
+    )
+    if response.status_code not in (200, 201):
+        print(f"Brevo error {response.status_code}: {response.text}")
+    return response
 
 
 def notificar_cotizacion_email(cotizacion):
@@ -82,13 +128,12 @@ def notificar_cotizacion_email(cotizacion):
 </body>
 </html>
 '''
-
-        resend.Emails.send({
-            "from": FROM_EMAIL,
-            "to": [cotizacion.correo],
-            "subject": f"GyG Puertas - Cotizacion recibida {cotizacion.codigo}",
-            "html": html_cliente,
-        })
+        send_email(
+            cotizacion.correo,
+            cotizacion.nombre_cliente,
+            f"GyG Puertas - Cotizacion recibida {cotizacion.codigo}",
+            html_cliente,
+        )
 
         html_empresa = f'''
 <!DOCTYPE html>
@@ -146,12 +191,12 @@ def notificar_cotizacion_email(cotizacion):
 </body>
 </html>
 '''
-        resend.Emails.send({
-            "from": FROM_EMAIL,
-            "to": [EMPRESA_EMAIL],
-            "subject": f"Nueva cotizacion recibida - {cotizacion.codigo}",
-            "html": html_empresa,
-        })
+        send_email(
+            EMPRESA_EMAIL,
+            "GyG Puertas Automaticas",
+            f"Nueva cotizacion recibida - {cotizacion.codigo}",
+            html_empresa,
+        )
         print(f"Emails cotizacion enviados correctamente para {cotizacion.codigo}")
 
     except Exception as e:
@@ -237,12 +282,12 @@ def notificar_mantenimiento_email(mantenimiento):
 </body>
 </html>
 '''
-        resend.Emails.send({
-            "from": FROM_EMAIL,
-            "to": [mantenimiento.correo],
-            "subject": f"GyG Puertas - Solicitud de {mantenimiento.tipo} recibida {mantenimiento.codigo}",
-            "html": html_cliente,
-        })
+        send_email(
+            mantenimiento.correo,
+            mantenimiento.nombre_cliente,
+            f"GyG Puertas - Solicitud de {mantenimiento.tipo} recibida {mantenimiento.codigo}",
+            html_cliente,
+        )
 
         html_empresa = f'''
 <!DOCTYPE html>
@@ -304,12 +349,12 @@ def notificar_mantenimiento_email(mantenimiento):
 </body>
 </html>
 '''
-        resend.Emails.send({
-            "from": FROM_EMAIL,
-            "to": [EMPRESA_EMAIL],
-            "subject": f"Nueva solicitud de {mantenimiento.tipo} - {mantenimiento.codigo}",
-            "html": html_empresa,
-        })
+        send_email(
+            EMPRESA_EMAIL,
+            "GyG Puertas Automaticas",
+            f"Nueva solicitud de {mantenimiento.tipo} - {mantenimiento.codigo}",
+            html_empresa,
+        )
         print(f"Emails mantenimiento enviados correctamente para {mantenimiento.codigo}")
 
     except Exception as e:
@@ -379,24 +424,14 @@ def notificar_cotizacion_enviada_email(cotizacion, pdf_path=None):
 </body>
 </html>
 '''
-        params = {
-            "from": FROM_EMAIL,
-            "to": [cotizacion.correo],
-            "subject": f"GyG Puertas - Tu cotizacion {cotizacion.codigo} esta lista",
-            "html": html_cliente,
-        }
-
-        if pdf_path:
-            import base64
-            if os.path.exists(pdf_path):
-                with open(pdf_path, 'rb') as f:
-                    pdf_content = base64.b64encode(f.read()).decode('utf-8')
-                params["attachments"] = [{
-                    "filename": f"Cotizacion_{cotizacion.codigo}.pdf",
-                    "content": pdf_content,
-                }]
-
-        resend.Emails.send(params)
+        send_email_with_attachment(
+            cotizacion.correo,
+            cotizacion.nombre_cliente,
+            f"GyG Puertas - Tu cotizacion {cotizacion.codigo} esta lista",
+            html_cliente,
+            pdf_path,
+            f"Cotizacion_{cotizacion.codigo}.pdf",
+        )
         print(f"Email cotizacion enviada a {cotizacion.correo}")
 
     except Exception as e:
