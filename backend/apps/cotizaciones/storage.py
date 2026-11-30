@@ -22,7 +22,7 @@ class PublicRawCloudinaryStorage(RawMediaCloudinaryStorage):
         name = self._prepend_prefix(name)
         cloudinary_resource = cloudinary.CloudinaryResource(
             name,
-            default_resource_type='raw',
-            default_type='upload',
+            resource_type='raw',
+            type='upload',
         )
         return cloudinary_resource.url
