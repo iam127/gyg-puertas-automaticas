@@ -17,6 +17,7 @@ class PublicRawCloudinaryStorage(RawMediaCloudinaryStorage):
             'resource_type': 'raw',
             'type': 'upload',
             'tags': self.TAG,
+            'eager_async': True,
         }
         if folder:
             options['folder'] = folder
@@ -25,9 +26,8 @@ class PublicRawCloudinaryStorage(RawMediaCloudinaryStorage):
             content.seek(0)
         except Exception:
             pass
-        
-        file_data = content.read() if hasattr(content, 'read') else content
 
+        file_data = content.read() if hasattr(content, 'read') else content
         cloudinary.uploader.upload(file_data, **options)
         return name
 
