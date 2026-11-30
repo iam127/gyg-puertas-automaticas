@@ -21,10 +21,14 @@ class PublicRawCloudinaryStorage(RawMediaCloudinaryStorage):
         if folder:
             options['folder'] = folder
 
-        content.seek(0)
-        file_bytes = content.read()
+        try:
+            content.seek(0)
+        except Exception:
+            pass
+        
+        file_data = content.read() if hasattr(content, 'read') else content
 
-        cloudinary.uploader.upload(file_bytes, **options)
+        cloudinary.uploader.upload(file_data, **options)
         return name
 
     def _get_url(self, name):
