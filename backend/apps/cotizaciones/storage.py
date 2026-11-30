@@ -6,23 +6,26 @@ from cloudinary_storage.storage import RawMediaCloudinaryStorage
 
 class PublicRawCloudinaryStorage(RawMediaCloudinaryStorage):
 
-    def _upload(self, name, content):
+    def _save(self, name, content):
+        name = self._normalise_name(name)
+        name = self._prepend_prefix(name)
+        folder = os.path.dirname(name)
+        filename = os.path.basename(name)
+
         options = {
-            'use_filename': True,
+            'public_id': filename,
             'resource_type': 'raw',
             'type': 'upload',
             'tags': self.TAG,
         }
-        folder = os.path.dirname(name)
         if folder:
             options['folder'] = folder
-        
-        # Leer el contenido y subirlo como bytes
+
         content.seek(0)
         file_bytes = content.read()
-        
-        result = cloudinary.uploader.upload(file_bytes, **options)
-        return result
+
+        cloudinary.uploader.upload(file_bytes, **options)
+        return name
 
     def _get_url(self, name):
         name = self._prepend_prefix(name)
