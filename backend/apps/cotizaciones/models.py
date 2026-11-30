@@ -2,6 +2,7 @@ from django.db import models
 import uuid
 import secrets
 import string
+from cloudinary_storage.storage import RawMediaCloudinaryStorage
 
 
 def _generar_codigo_cotizacion():
@@ -135,7 +136,12 @@ class CotizacionFormal(models.Model):
     validez_dias = models.IntegerField(default=15)
     terminos = models.TextField(blank=True)
     creado_en = models.DateTimeField(auto_now_add=True)
-    pdf_cotizacion = models.FileField(upload_to='cotizaciones_pdf/', null=True, blank=True)
+    pdf_cotizacion = models.FileField(
+        upload_to='cotizaciones_pdf/',
+        null=True,
+        blank=True,
+        storage=RawMediaCloudinaryStorage()
+    )
 
     def __str__(self):
         return f'Cotizacion formal de {self.cotizacion.codigo}'
