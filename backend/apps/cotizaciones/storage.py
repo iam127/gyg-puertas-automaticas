@@ -16,7 +16,13 @@ class PublicRawCloudinaryStorage(RawMediaCloudinaryStorage):
         folder = os.path.dirname(name)
         if folder:
             options['folder'] = folder
-        return cloudinary.uploader.upload(content, **options)
+        
+        # Leer el contenido y subirlo como bytes
+        content.seek(0)
+        file_bytes = content.read()
+        
+        result = cloudinary.uploader.upload(file_bytes, **options)
+        return result
 
     def _get_url(self, name):
         name = self._prepend_prefix(name)
