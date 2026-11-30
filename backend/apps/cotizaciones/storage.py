@@ -17,7 +17,8 @@ class PublicRawCloudinaryStorage(RawMediaCloudinaryStorage):
             'resource_type': 'raw',
             'type': 'upload',
             'tags': self.TAG,
-            'eager_async': True,
+            'eager': [],
+            'eager_async': False,
         }
         if folder:
             options['folder'] = folder
