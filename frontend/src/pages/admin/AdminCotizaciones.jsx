@@ -557,7 +557,12 @@ function AdminCotizaciones() {
                       <p className="text-xs font-semibold text-green-700">PDF disponible</p>
                     </div>
                     <a
-                      href={seleccionada.cotizacion_formal.pdf_cotizacion.startsWith('http') ? seleccionada.cotizacion_formal.pdf_cotizacion : `${BASE_URL}${seleccionada.cotizacion_formal.pdf_cotizacion}`}
+                      href={(() => {
+                        const url = seleccionada.cotizacion_formal.pdf_cotizacion.startsWith('http')
+                          ? seleccionada.cotizacion_formal.pdf_cotizacion
+                          : `${BASE_URL}${seleccionada.cotizacion_formal.pdf_cotizacion}`
+                        return url.replace('/image/upload/', '/raw/upload/')
+                      })()}
                       target="_blank" rel="noreferrer"
                       className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 transition">
                       <FaDownload size={11} /> Descargar PDF
