@@ -2,7 +2,7 @@ from django.db import models
 import uuid
 import secrets
 import string
-from cloudinary_storage.storage import RawMediaCloudinaryStorage
+from apps.cotizaciones.storage import PublicRawCloudinaryStorage
 
 
 def _generar_codigo_cotizacion():
@@ -140,7 +140,7 @@ class CotizacionFormal(models.Model):
         upload_to='cotizaciones_pdf/',
         null=True,
         blank=True,
-        storage=RawMediaCloudinaryStorage()
+        storage=PublicRawCloudinaryStorage()
     )
 
     def __str__(self):
